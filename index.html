@@ -2,340 +2,1068 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Campaign Feedback Dashboard</title>
+  <title>Campaign Analytics Dashboard - Fullenrich</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link href="https://fonts.googleapis.com/css?family=Roboto:400,500,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
-  <link rel="icon" href="favicon.png" type="image/png">
-  <link rel="icon" href="favicon-32.png" sizes="32x32">
-  <link rel="icon" href="favicon-16.png" sizes="16x16">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-
+  
   <style>
-    :root { --primary:#000000; --secondary:#F8CE43; --accent:#000000; --bg:#FFDE5B; --surface:#FFFFFF; --text:#000000; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:'Roboto',sans-serif; background:var(--bg); color:var(--text); padding:1rem; }
-    header { position:relative; display:flex; align-items:center; justify-content:center; background:var(--primary); color:var(--surface); padding:1rem 0; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.2);}
-    header .logo { position:absolute; left:1rem; top:50%; transform:translateY(-50%); width:130px; height:auto;}
-    header h1 { font-weight:700; font-size:1.75rem; }
-    header p { opacity:.85; margin-top:.25rem; }
-    .kpi-bar { display:flex; gap:2rem; justify-content:center; align-items:center; font-weight:500; font-size:1.1rem; margin: 1.5rem 0; }
-    .kpi-bar strong { font-size:1.25em; color: var(--primary); }
-    .grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(320px,1fr)); gap:1rem; margin-top:1rem; }
-    .card { background:var(--surface); border-radius:8px; padding:1rem; box-shadow:0 4px 12px rgba(0,0,0,0.1); transition:transform .2s, box-shadow .2s; }
-    .card:hover { transform:translateY(-4px); box-shadow:0 8px 20px rgba(0,0,0,0.15); }
-    .card h3 { color:var(--secondary); margin-bottom:.75rem; font-weight:500; }
-    .table-container { overflow-x:auto; margin-bottom:.75rem; }
-    table { width:100%; border-collapse:collapse; font-size:.9rem; }
-    th,td { text-align:left; padding:.5rem; border-bottom:1px solid #ddd; }
-    th { background:var(--bg); }
-    ul { list-style:inside disc; font-size:.9rem; margin-bottom:.75rem; padding-left:.5rem; }
-    ul li { margin-bottom:.5rem; }
-    canvas { display:block; width:100%; height:250px; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --yellow: #F8CE43;
+      --yellow-light: #FFDE5B;
+      --black: #000000;
+      --dark-gray: #1a1a1a;
+      --gray: #666666;
+      --light-gray: #f5f5f5;
+      --white: #FFFFFF;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--white);
+      color: var(--black);
+      line-height: 1.6;
+    }
+
+    /* Header */
+    .header {
+      background: var(--yellow);
+      padding: 2rem 0;
+      border-bottom: 4px solid var(--black);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .logo-img {
+      height: 50px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .logo-section h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--black);
+      letter-spacing: -1px;
+    }
+
+    .logo-section p {
+      font-size: 1rem;
+      color: var(--dark-gray);
+      margin-top: 0.25rem;
+    }
+
+    /* KPI Section */
+    .kpi-section {
+      background: var(--light-gray);
+      padding: 2rem 0;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      padding: 1.5rem;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+      text-align: center;
+    }
+
+    .kpi-value {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--black);
+      display: block;
+    }
+
+    .kpi-label {
+      font-size: 0.875rem;
+      color: var(--gray);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 0.5rem;
+    }
+
+    .kpi-change {
+      font-size: 0.875rem;
+      color: #10b981;
+      margin-top: 0.5rem;
+    }
+
+    .kpi-change.negative {
+      color: #ef4444;
+    }
+
+    /* Main Content */
+    .main-content {
+      padding: 3rem 0;
+      background: var(--white);
+    }
+
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--black);
+      margin-bottom: 2rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 3px solid var(--yellow);
+      display: inline-block;
+    }
+
+    /* Grid Layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .dashboard-grid.full-width {
+      grid-template-columns: 1fr;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--white);
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 1.5rem;
+      height: 100%;
+    }
+
+    .card-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--black);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-badge {
+      background: var(--yellow);
+      color: var(--black);
+      padding: 0.25rem 0.75rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: var(--black);
+      color: var(--white);
+    }
+
+    th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: 1rem;
+      border-bottom: 1px solid #e0e0e0;
+      color: var(--dark-gray);
+    }
+
+    tbody tr:hover {
+      background: var(--light-gray);
+    }
+
+    .rank-cell {
+      font-weight: 700;
+      color: var(--black);
+    }
+
+    .percent-cell {
+      font-weight: 600;
+      color: var(--black);
+      background: var(--yellow-light);
+      text-align: center;
+      border-radius: 4px;
+    }
+
+    /* Progress Bars */
+    .progress-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .progress-item {
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-label {
+      font-weight: 600;
+      color: var(--black);
+    }
+
+    .progress-value {
+      font-weight: 700;
+      color: var(--black);
+      background: var(--yellow);
+      padding: 0.125rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.875rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--black);
+      border-radius: 4px;
+      transition: width 1.5s ease-out;
+    }
+
+    /* Feature Lists */
+    .feature-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .feature-item {
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      background: var(--light-gray);
+      border-left: 4px solid var(--yellow);
+      border-radius: 4px;
+      color: var(--dark-gray);
+      font-size: 0.95rem;
+    }
+
+    .feature-item.criticism {
+      border-left-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .feature-item.recommendation {
+      border-left-color: #3b82f6;
+      background: #eff6ff;
+    }
+
+    .feature-item.expectation {
+      border-left-color: #10b981;
+      background: #f0fdf4;
+    }
+
+    /* Charts */
+    .chart-container {
+      position: relative;
+      height: 300px;
+      margin-top: 1.5rem;
+    }
+
+    canvas {
+      max-height: 300px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 1rem;
+      }
+
+      .header-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+      }
+
+      .kpi-value {
+        font-size: 2rem;
+      }
+    }
+
+    /* Section Dividers */
+    .section-divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--yellow), transparent);
+      margin: 3rem 0;
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--black);
+      color: var(--white);
+      padding: 2rem 0;
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    .footer-text {
+      font-size: 0.875rem;
+      opacity: 0.8;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <img src="logo.png" alt="Company Logo" class="logo">
-    <div>
-      <h1>Fullenrich</h1>
-      <p>Campaign Feedback Dashboard</p>
+  <!-- Header -->
+  <header class="header">
+    <div class="container">
+      <div class="header-content">
+        <div class="logo-section">
+          <img src="logo.png" alt="Fullenrich Logo" class="logo-img">
+          <div>
+            <h1>FULLENRICH</h1>
+            <p>Campaign Performance Analytics</p>
+          </div>
+        </div>
+      </div>
     </div>
   </header>
 
-  <!-- KPI Bar -->
-  <div class="kpi-bar">
-    <span>Total comments: <strong>452</strong></span>
-    <span>Total reactions: <strong>1588</strong></span>
-  </div>
-
-  <div class="grid">
-    <!-- COMMENT STATS (FROM PREVIOUS FILE) -->
-    <!-- Top 5 Countries -->
-    <div class="card">
-      <h3>Top 5 Countries (% of comments)</h3>
-      <div class="table-container">
-        <table>
-          <thead>
-            <tr><th>Rank</th><th>Country</th><th>% of Total</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>1</td><td>United States</td><td>35.8%</td></tr>
-            <tr><td>2</td><td>United Kingdom</td><td>15.5%</td></tr>
-            <tr><td>3</td><td>India</td><td>7.1%</td></tr>
-            <tr><td>4</td><td>Canada</td><td>4.6%</td></tr>
-            <tr><td>5</td><td>Sweden</td><td>3.3%</td></tr>
-          </tbody>
-        </table>
+  <!-- KPI Section -->
+  <section class="kpi-section">
+    <div class="container">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-value">546</span>
+          <span class="kpi-label">Total Comments</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-value">2,269</span>
+          <span class="kpi-label">Total Reactions</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-value">42</span>
+          <span class="kpi-label">Countries Reached</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-value">13.1K</span>
+          <span class="kpi-label">Avg. Followers</span>
+        </div>
       </div>
-      <canvas id="geoChart"></canvas>
     </div>
+  </section>
 
-    <!-- Feedback Distribution -->
-    <div class="card">
-      <h3>Feedback Distribution</h3>
-      <ul>
-        <li>None – 65.9%</li>
-        <li>Interest – 15.9%</li>
-        <li>Criticism – 7.1%</li>
-        <li>Feature – 5.1%</li>
-      </ul>
-      <canvas id="feedbackChart"></canvas>
-    </div>
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container">
+      
+      <!-- COMMENTS SECTION -->
+      <h2 class="section-title">📝 Comments Analysis</h2>
+      
+      <!-- Geographic Distribution -->
+      <div class="dashboard-grid">
+        <!-- Top Countries - Comments -->
+        <div class="card">
+          <h3 class="card-title">
+            Top Countries by Comments
+            <span class="card-badge">Geographic</span>
+          </h3>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Country</th>
+                  <th>Share</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="rank-cell">#1</td>
+                  <td>United States</td>
+                  <td class="percent-cell">41.5%</td>
+                </tr>
+                <tr>
+                  <td class="rank-cell">#2</td>
+                  <td>United Kingdom</td>
+                  <td class="percent-cell">15.5%</td>
+                </tr>
+                <tr>
+                  <td class="rank-cell">#3</td>
+                  <td>Canada</td>
+                  <td class="percent-cell">7.5%</td>
+                </tr>
+                <tr>
+                  <td class="rank-cell">#4</td>
+                  <td>India</td>
+                  <td class="percent-cell">4.1%</td>
+                </tr>
+                <tr>
+                  <td class="rank-cell">#5</td>
+                  <td>Germany</td>
+                  <td class="percent-cell">3.2%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="chart-container">
+            <canvas id="geoCommentsChart"></canvas>
+          </div>
+        </div>
 
-    <!-- Roles / Seniority Breakdown -->
-    <div class="card">
-      <h3>Roles / Seniority Breakdown</h3>
-      <ul>
-        <li>Individual Contributor – 54.2%</li>
-        <li>C-level – 31.9%</li>
-        <li>Manager – 9.3%</li>
-        <li>VP/Director – 4.6%</li>
-      </ul>
-      <canvas id="rolesChart"></canvas>
-    </div>
-
-    <!-- Industry Engagement -->
-    <div class="card">
-      <h3>Industry Engagement</h3>
-      <ul>
-        <li><strong>Computer Software</strong> – 19.7%</li>
-        <li><strong>Marketing &amp; Advertising</strong> – 8.8%</li>
-        <li><strong>Management Consulting</strong> – 8.0%</li>
-        <li><strong>Information Technology &amp; Services</strong> – 8.0%</li>
-        <li><strong>Software Development</strong> – 6.4%</li>
-      </ul>
-      <canvas id="industryChart"></canvas>
-    </div>
-
-    <!-- Key Feature Requests (PRODUIT ONLY) -->
-    <div class="card">
-      <h3>Key Feature Requests</h3>
-      <ul>
-        <li>Enable advanced mapping of KPIs to user roles and pipeline stages</li>
-        <li>Automate enrichment workflows to reduce manual cleanup</li>
-        <li>Provide clearer reporting on data quality and enrichment effectiveness</li>
-        <li>Allow easy integration with existing sales tools and CRMs</li>
-        <li>Expand support for waterfall enrichment and custom data triggers</li>
-      </ul>
-    </div>
-
-    <!-- Main Criticisms (PRODUIT ONLY) -->
-    <div class="card">
-      <h3>Main Criticisms</h3>
-      <ul>
-        <li>Enrichment tools often overpromise but provide low percentages of usable data</li>
-        <li>Poor data quality leads to wasted time and lost opportunities</li>
-        <li>Manual intervention is frequently needed due to inconsistent data verification</li>
-        <li>Pipeline health suffers from lack of validated or clean data</li>
-        <li>Contact information accuracy and coverage remain inconsistent across sources</li>
-      </ul>
-    </div>
-
-    <!-- User Recommendations (PRODUIT ONLY) -->
-    <div class="card">
-      <h3>User Recommendations</h3>
-      <ul>
-        <li>Invest in verified, high-quality data sources to improve outreach</li>
-        <li>Combine enrichment and execution workflows for seamless seller experience</li>
-        <li>Focus on data integrity at the lead filtering stage</li>
-        <li>Regularly audit your data pipeline for gaps and redundancies</li>
-        <li>Use automation to keep enrichment processes up-to-date</li>
-      </ul>
-    </div>
-
-    <!-- User Expectations (PRODUIT ONLY) -->
-    <div class="card">
-      <h3>User Expectations</h3>
-      <ul>
-        <li>Consistently high match rates and accurate data enrichment</li>
-        <li>Transparent reporting on data coverage and quality</li>
-        <li>Easy integration with CRMs and sales tools</li>
-        <li>Automated enrichment with minimal manual intervention</li>
-        <li>Clear support and documentation for onboarding and troubleshooting</li>
-      </ul>
-    </div>
-
-    <!-- REACTIONS PART (NOUVEAU FICHIER) -->
-    <!-- Reaction Types -->
-    <div class="card">
-      <h3>Reaction Types Distribution</h3>
-      <ul>
-        <li>LIKE – 77.7%</li>
-        <li>ENTERTAINMENT – 8.8%</li>
-        <li>EMPATHY – 6.3%</li>
-        <li>PRAISE – 3.3%</li>
-        <li>INTEREST – 2.3%</li>
-      </ul>
-      <canvas id="reactionTypeChart"></canvas>
-    </div>
-
-    <!-- Top 5 Countries (by reactions) -->
-    <div class="card">
-      <h3>Top 5 Countries (% of reactions)</h3>
-      <div class="table-container">
-        <table>
-          <thead><tr><th>Rank</th><th>Country</th><th>% of Total</th></tr></thead>
-          <tbody>
-            <tr><td>1</td><td>United States</td><td>35.4%</td></tr>
-            <tr><td>2</td><td>United Kingdom</td><td>12.9%</td></tr>
-            <tr><td>3</td><td>India</td><td>9.8%</td></tr>
-            <tr><td>4</td><td>Canada</td><td>4.7%</td></tr>
-            <tr><td>5</td><td>Germany</td><td>3.5%</td></tr>
-          </tbody>
-        </table>
+        <!-- Feedback Distribution -->
+        <div class="card">
+          <h3 class="card-title">Feedback Type Distribution</h3>
+          <ul class="progress-list">
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">None</span>
+                <span class="progress-value">67.8%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 67.8%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Interest</span>
+                <span class="progress-value">12.8%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 12.8%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Disagreement/Debate</span>
+                <span class="progress-value">12.8%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 12.8%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Feature Request</span>
+                <span class="progress-value">6.6%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 6.6%"></div>
+              </div>
+            </li>
+          </ul>
+          <div class="chart-container">
+            <canvas id="feedbackChart"></canvas>
+          </div>
+        </div>
       </div>
-      <canvas id="countryReactionChart"></canvas>
-    </div>
 
-    <!-- Top 5 Industries (by reactions) -->
-    <div class="card">
-      <h3>Top 5 Industries (% of reactions)</h3>
-      <ul>
-        <li>Computer Software – 20.6%</li>
-        <li>Information Technology &amp; Services – 8.9%</li>
-        <li>Marketing &amp; Advertising – 7.7%</li>
-        <li>Technology, Information and Internet – 4.8%</li>
-        <li>Software Development – 4.8%</li>
-      </ul>
-      <canvas id="industryReactionChart"></canvas>
-    </div>
+      <!-- Comments Demographics -->
+      <div class="dashboard-grid">
+        <!-- Seniority Comments -->
+        <div class="card">
+          <h3 class="card-title">Seniority Level Distribution</h3>
+          <ul class="progress-list">
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Individual Contributor</span>
+                <span class="progress-value">44.3%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 44.3%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">C-Level / Founder</span>
+                <span class="progress-value">36.3%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 36.3%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Manager</span>
+                <span class="progress-value">11.9%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 11.9%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">VP / Director</span>
+                <span class="progress-value">7.5%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 7.5%"></div>
+              </div>
+            </li>
+          </ul>
+        </div>
 
-    <!-- Seniority Breakdown -->
-    <div class="card">
-      <h3>Roles / Seniority Breakdown (Reactions)</h3>
-      <ul>
-        <li>Individual Contributor – 64.4%</li>
-        <li>C-level – 16.3%</li>
-        <li>Manager – 14.2%</li>
-        <li>VP/Director – 5.1%</li>
-      </ul>
-      <canvas id="seniorityReactionChart"></canvas>
+        <!-- Industry Distribution -->
+        <div class="card">
+          <h3 class="card-title">Top Industries</h3>
+          <ul class="progress-list">
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Computer Software</span>
+                <span class="progress-value">37.7%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 37.7%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Marketing & Advertising</span>
+                <span class="progress-value">15.2%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 15.2%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Management Consulting</span>
+                <span class="progress-value">9.6%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 9.6%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">IT Services</span>
+                <span class="progress-value">6.8%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 6.8%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Financial Services</span>
+                <span class="progress-value">4.5%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 4.5%"></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <!-- REACTIONS SECTION -->
+      <h2 class="section-title">❤️ Reactions Analysis</h2>
+      
+      <div class="dashboard-grid">
+        <!-- Top Countries - Reactions -->
+        <div class="card">
+          <h3 class="card-title">
+            Top Countries by Reactions
+            <span class="card-badge">Geographic</span>
+          </h3>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Country</th>
+                  <th>Share</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="rank-cell">#1</td>
+                  <td>United States</td>
+                  <td class="percent-cell">35.4%</td>
+                </tr>
+                <tr>
+                  <td class="rank-cell">#2</td>
+                  <td>United Kingdom</td>
+                  <td class="percent-cell">12.9%</td>
+                </tr>
+                <tr>
+                  <td class="rank-cell">#3</td>
+                  <td>India</td>
+                  <td class="percent-cell">9.8%</td>
+                </tr>
+                <tr>
+                  <td class="rank-cell">#4</td>
+                  <td>Canada</td>
+                  <td class="percent-cell">4.7%</td>
+                </tr>
+                <tr>
+                  <td class="rank-cell">#5</td>
+                  <td>Germany</td>
+                  <td class="percent-cell">3.5%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="chart-container">
+            <canvas id="geoReactionsChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Seniority - Reactions -->
+        <div class="card">
+          <h3 class="card-title">
+            Seniority Level (Reactions)
+          </h3>
+          <ul class="progress-list">
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Individual Contributor</span>
+                <span class="progress-value">64.4%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 64.4%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">C-Level</span>
+                <span class="progress-value">16.3%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 16.3%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Manager</span>
+                <span class="progress-value">14.2%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 14.2%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">VP/Director</span>
+                <span class="progress-value">5.1%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 5.1%"></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Industry Engagement -->
+        <div class="card">
+          <h3 class="card-title">Industry Engagement (Comments)</h3>
+          <ul class="progress-list">
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Computer Software</span>
+                <span class="progress-value">19.7%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 19.7%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Marketing & Advertising</span>
+                <span class="progress-value">8.8%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 8.8%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Management Consulting</span>
+                <span class="progress-value">8.0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 8.0%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">IT Services</span>
+                <span class="progress-value">8.0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 8.0%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Software Development</span>
+                <span class="progress-value">6.4%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 6.4%"></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Industry Reactions -->
+        <div class="card">
+          <h3 class="card-title">Industry Engagement (Reactions)</h3>
+          <ul class="progress-list">
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Computer Software</span>
+                <span class="progress-value">20.6%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 20.6%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">IT Services</span>
+                <span class="progress-value">8.9%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 8.9%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Marketing & Advertising</span>
+                <span class="progress-value">7.7%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 7.7%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Technology & Internet</span>
+                <span class="progress-value">4.8%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 4.8%"></div>
+              </div>
+            </li>
+            <li class="progress-item">
+              <div class="progress-header">
+                <span class="progress-label">Software Development</span>
+                <span class="progress-value">4.8%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 4.8%"></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+
+      <!-- User Feedback Section -->
+      <h2 class="section-title">User Feedback Analysis</h2>
+      <div class="dashboard-grid">
+        
+        <!-- Feature Requests -->
+        <div class="card">
+          <h3 class="card-title">Key Feature Requests</h3>
+          <ul class="feature-list">
+            <li class="feature-item">Enable advanced mapping of KPIs to user roles and pipeline stages</li>
+            <li class="feature-item">Automate enrichment workflows to reduce manual cleanup</li>
+            <li class="feature-item">Provide clearer reporting on data quality and enrichment effectiveness</li>
+            <li class="feature-item">Allow easy integration with existing sales tools and CRMs</li>
+            <li class="feature-item">Expand support for waterfall enrichment and custom data triggers</li>
+          </ul>
+        </div>
+
+        <!-- Main Criticisms -->
+        <div class="card">
+          <h3 class="card-title">Discussion Points & Debates</h3>
+          <p style="font-size: 0.875rem; color: #666; margin-bottom: 1rem; font-style: italic;">
+            These represent general discussions and disagreements about the campaign topic, not criticisms of Fullenrich
+          </p>
+          <ul class="feature-list">
+            <li class="feature-item criticism">Cold calling effectiveness varies greatly depending on industry and approach</li>
+            <li class="feature-item criticism">Multiple channels should be used rather than relying on a single outreach method</li>
+            <li class="feature-item criticism">Buyers are increasingly harder to reach by phone with better screening tools</li>
+            <li class="feature-item criticism">Success requires consistent effort with 8-10 attempts often needed</li>
+            <li class="feature-item criticism">The quality of the approach matters more than the channel itself</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="dashboard-grid full-width">
+        <!-- Recommendations -->
+        <div class="card">
+          <h3 class="card-title">User Recommendations</h3>
+          <ul class="feature-list">
+            <li class="feature-item recommendation">Invest in verified, high-quality data sources to improve outreach</li>
+            <li class="feature-item recommendation">Combine enrichment and execution workflows for seamless seller experience</li>
+            <li class="feature-item recommendation">Focus on data integrity at the lead filtering stage</li>
+            <li class="feature-item recommendation">Regularly audit your data pipeline for gaps and redundancies</li>
+            <li class="feature-item recommendation">Use automation to keep enrichment processes up-to-date</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="dashboard-grid full-width">
+        <!-- Expectations -->
+        <div class="card">
+          <h3 class="card-title">User Expectations</h3>
+          <ul class="feature-list">
+            <li class="feature-item expectation">Consistently high match rates and accurate data enrichment</li>
+            <li class="feature-item expectation">Transparent reporting on data coverage and quality</li>
+            <li class="feature-item expectation">Easy integration with CRMs and sales tools</li>
+            <li class="feature-item expectation">Automated enrichment with minimal manual intervention</li>
+            <li class="feature-item expectation">Clear support and documentation for onboarding and troubleshooting</li>
+          </ul>
+        </div>
+      </div>
     </div>
-  </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p class="footer-text">© 2024 Fullenrich - Campaign Analytics Dashboard</p>
+    </div>
+  </footer>
 
   <script>
-    const style = getComputedStyle(document.documentElement);
-    const palette = {
-      primary:   style.getPropertyValue('--primary').trim(),
-      secondary: style.getPropertyValue('--secondary').trim(),
-      accent:    style.getPropertyValue('--accent').trim()
-    };
+    // Chart configuration
+    Chart.defaults.font.family = 'Inter, sans-serif';
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = '#666666';
 
-    function makeGradient(ctx, color) {
-      const grad = ctx.createLinearGradient(0, 0, 0, ctx.canvas.height);
-      grad.addColorStop(0, color + 'CC');
-      grad.addColorStop(0.7, color + '88');
-      grad.addColorStop(1, color + '33');
-      return grad;
-    }
-
-    const commonOptions = {
+    const chartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
       plugins: {
-        datalabels: {
-          color: palette.accent,
-          anchor: 'end',
-          align: 'top',
-          font: { weight: 'bold', size: 12 },
-          formatter: v => v + '%'
+        legend: {
+          display: false
         },
-        legend: { display: false },
         tooltip: {
-          backgroundColor: palette.primary,
-          titleColor: '#FFF',
-          bodyColor: '#FFF',
+          backgroundColor: '#000000',
+          titleColor: '#FFFFFF',
+          bodyColor: '#FFFFFF',
+          padding: 12,
           cornerRadius: 4,
-          padding: 8
+          displayColors: false,
+          callbacks: {
+            label: function(context) {
+              return context.parsed.y + '%';
+            }
+          }
         }
       },
-      animation: { duration: 1000, easing: 'easeOutQuart' },
       scales: {
-        x: { ticks: { color: palette.accent }, grid: { display: false } },
+        x: {
+          grid: {
+            display: false
+          },
+          ticks: {
+            color: '#666666',
+            font: {
+              size: 11
+            }
+          }
+        },
         y: {
           beginAtZero: true,
-          ticks: { color: palette.accent, callback: v => v + '%' },
-          grid: { color: 'rgba(0,0,0,0.05)' }
+          max: 40,
+          grid: {
+            color: 'rgba(0, 0, 0, 0.05)',
+            drawBorder: false
+          },
+          ticks: {
+            color: '#666666',
+            font: {
+              size: 11
+            },
+            callback: function(value) {
+              return value + '%';
+            }
+          }
         }
       }
     };
 
-    function createBar(id, labels, data, color) {
-      const ctx = document.getElementById(id).getContext('2d');
-      new Chart(ctx, {
-        type: 'bar',
-        plugins: [ChartDataLabels],
-        data: { labels, datasets: [{ data, backgroundColor: makeGradient(ctx, color), borderColor: color, borderWidth: 2, borderRadius: 6 }] },
-        options: commonOptions
-      });
-    }
+    // Geographic Charts - COMMENTS
+    const geoCommentsCtx = document.getElementById('geoCommentsChart').getContext('2d');
+    new Chart(geoCommentsCtx, {
+      type: 'bar',
+      data: {
+        labels: ['USA', 'UK', 'Canada', 'India', 'Germany'],
+        datasets: [{
+          data: [41.5, 15.5, 7.5, 4.1, 3.2],
+          backgroundColor: '#F8CE43',
+          borderColor: '#000000',
+          borderWidth: 2,
+          borderRadius: 4
+        }]
+      },
+      options: chartOptions
+    });
 
-    function createDoughnut(id, labels, data, colors) {
-      const ctx = document.getElementById(id).getContext('2d');
-      new Chart(ctx, {
-        type: 'doughnut',
-        plugins: [ChartDataLabels],
-        data: { labels, datasets: [{ data, backgroundColor: colors, hoverOffset: 8 }] },
-        options: {
-          ...commonOptions,
-          cutout: '60%',
-          plugins: {
-            ...commonOptions.plugins,
-            legend: { display: true, position: 'bottom', labels: { color: palette.accent } }
+    // Feedback Distribution Chart
+    const feedbackCtx = document.getElementById('feedbackChart').getContext('2d');
+    new Chart(feedbackCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['None', 'Interest', 'Disagreement', 'Feature'],
+        datasets: [{
+          data: [67.8, 12.8, 12.8, 6.6],
+          backgroundColor: ['#000000', '#F8CE43', '#666666', '#FFDE5B'],
+          borderColor: '#FFFFFF',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '65%',
+        plugins: {
+          legend: {
+            display: true,
+            position: 'bottom',
+            labels: {
+              padding: 15,
+              font: {
+                size: 12
+              }
+            }
+          },
+          tooltip: {
+            backgroundColor: '#000000',
+            callbacks: {
+              label: function(context) {
+                return context.label + ': ' + context.parsed + '%';
+              }
+            }
           }
         }
-      });
-    }
+      }
+    });
 
-    // COMMENTS STATS (as before)
-    const geoLabels = ["United States", "United Kingdom", "India", "Canada", "Sweden"];
-    const geoValues = [35.8, 15.5, 7.1, 4.6, 3.3];
-    const fbLabels  = ["None", "Interest", "Criticism", "Feature"];
-    const fbValues  = [65.9, 15.9, 7.1, 5.1];
-    const roleLabels= ["IC", "C-level", "Manager", "VP/Director"];
-    const roleValues= [54.2, 31.9, 9.3, 4.6];
-    const industryLabels = [
-      "Computer Software",
-      "Marketing & Advertising",
-      "Management Consulting",
-      "Information Technology & Services",
-      "Software Development"
-    ];
-    const industryValues = [19.7, 8.8, 8.0, 8.0, 6.4];
+    // Geographic Chart - REACTIONS
+    const geoReactionsCtx = document.getElementById('geoReactionsChart').getContext('2d');
+    new Chart(geoReactionsCtx, {
+      type: 'bar',
+      data: {
+        labels: ['USA', 'UK', 'India', 'Canada', 'Germany'],
+        datasets: [{
+          data: [40.3, 12.2, 8.8, 5.4, 3.7],
+          backgroundColor: '#000000',
+          borderColor: '#F8CE43',
+          borderWidth: 2,
+          borderRadius: 4
+        }]
+      },
+      options: chartOptions
+    });
 
-    // REACTIONS STATS (from your last file)
-    const reactionTypeLabels = ["LIKE", "ENTERTAINMENT", "EMPATHY", "PRAISE", "INTEREST"];
-    const reactionTypeValues = [77.7, 8.8, 6.3, 3.3, 2.3];
+    // Reaction Types Chart
+    const reactionCtx = document.getElementById('reactionChart').getContext('2d');
+    new Chart(reactionCtx, {
+      type: 'pie',
+      data: {
+        labels: ['Like', 'Entertainment', 'Empathy', 'Praise', 'Interest'],
+        datasets: [{
+          data: [75.9, 11.3, 5.0, 4.7, 2.2],
+          backgroundColor: ['#F8CE43', '#FFDE5B', '#000000', '#666666', '#1a1a1a'],
+          borderColor: '#FFFFFF',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            position: 'bottom',
+            labels: {
+              padding: 15,
+              font: {
+                size: 12
+              }
+            }
+          },
+          tooltip: {
+            backgroundColor: '#000000',
+            callbacks: {
+              label: function(context) {
+                return context.label + ': ' + context.parsed + '%';
+              }
+            }
+          }
+        }
+      }
+    });
 
-    const countryReactionLabels = ["United States", "United Kingdom", "India", "Canada", "Germany"];
-    const countryReactionValues = [35.4, 12.9, 9.8, 4.7, 3.5];
-
-    const industryReactionLabels = [
-      "Computer Software",
-      "Information Technology & Services",
-      "Marketing & Advertising",
-      "Technology, Information and Internet",
-      "Software Development"
-    ];
-    const industryReactionValues = [20.6, 8.9, 7.7, 4.8, 4.8];
-
-    const seniorityReactionLabels = ["IC", "C-level", "Manager", "VP/Director"];
-    const seniorityReactionValues = [64.4, 16.3, 14.2, 5.1];
-
-    window.addEventListener('DOMContentLoaded', () => {
-      // Comments part
-      createBar('geoChart', geoLabels, geoValues, palette.primary);
-      createDoughnut('feedbackChart', fbLabels, fbValues, [palette.primary,palette.secondary,palette.accent,'#888']);
-      createBar('rolesChart', roleLabels, roleValues, palette.accent);
-      createBar('industryChart', industryLabels, industryValues, palette.primary);
-
-      // Reactions part
-      createDoughnut('reactionTypeChart', reactionTypeLabels, reactionTypeValues, [
-        palette.primary, palette.secondary, palette.accent, "#888", "#D1B3FF"
-      ]);
-      createBar('countryReactionChart', countryReactionLabels, countryReactionValues, palette.primary);
-      createBar('industryReactionChart', industryReactionLabels, industryReactionValues, palette.accent);
-      createBar('seniorityReactionChart', seniorityReactionLabels, seniorityReactionValues, palette.primary);
+    // Animate progress bars on load
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.querySelectorAll('.progress-fill').forEach(bar => {
+          const width = bar.style.width;
+          bar.style.width = '0';
+          setTimeout(() => {
+            bar.style.width = width;
+          }, 100);
+        });
+      }, 500);
     });
   </script>
 </body>
